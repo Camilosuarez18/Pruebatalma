@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Consulta de Vuelos</title>
+</head>
+<body>
+  <h1>Vuelos disponibles</h1>
+  <button onclick="cargar()">Ver todos los vuelos</button>
+  <ul id="lista"></ul>
+
+  <h2>Buscar por aerolínea</h2>
+  <input id="aerolinea" placeholder="Ej: Avianca">
+  <button onclick="buscarAerolinea()">Buscar</button>
+
+  <script>
+    const API = "http://localhost:5500/api/vuelos";
+
+    // Mostrar todos los vuelos
+    async function cargar() {
+      const res = await fetch(API);
+      const vuelos = await res.json();
+      mostrar(vuelos);
+    }
+
+    // Buscar vuelos por aerolínea
+    async function buscarAerolinea() {
+      const nombre = document.getElementById("aerolinea").value.trim();
+      if (!nombre) {
+        alert("Por favor escribe una aerolínea");
+        return;
+      }
+      const res = await fetch(`${API}/aerolinea/${encodeURIComponent(nombre)}`);
+      const vuelos = await res.json();
+      mostrar(vuelos);
+    }
+
+    // Función para mostrar vuelos en la lista
+    function mostrar(vuelos) {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+      if (vuelos.length === 0) {
+        lista.innerHTML = "<li>No se encontraron vuelos</li>";
+        return;
+      }
+      vuelos.forEach(v => {
+        const li = document.createElement("li");
+        li.textContent = `${v.numeroVuelo} | ${v.origen} → ${v.destino} | ${v.aerolinea} | ${v.fecha}`;
+        lista.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
